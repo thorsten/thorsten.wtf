@@ -1,0 +1,33 @@
+name: Maintenance agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      list_only:
+        type: boolean
+        default: true
+      isolated:
+        type: boolean
+        default: false
+      only_pr:
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: thorsten/maintenance-agent@v0.6.1
+        with:
+          app-client-id: ${{ vars.MAINT_APP_CLIENT_ID }}
+          app-private-key: ${{ secrets.MAINT_APP_PRIVATE_KEY }}
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          dry-run: true
+          list-only: ${{ inputs.list_only }}
+          isolated: ${{ inputs.isolated }}
+          only-pr: ${{ inputs.only_pr }}
+          max-prs: '1'
