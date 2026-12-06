@@ -1,40 +1,109 @@
 const canvas = document.getElementById('WTF');
 const context = canvas.getContext('2d');
 
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
-
-const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン';
+const katakana =
+  'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン';
 const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const nums = '0123456789';
 
 const alphabet = katakana + latin + nums;
 
 const fontSize = 16;
-const columns = canvas.width / fontSize;
+const frameInterval = 30;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-const rainDrops = Array.from({length: columns}).fill(canvas.height);
+let width = 0;
+let height = 0;
+let rainDrops = [];
+let lastFrame = 0;
+let frameId = null;
 
-for (let x = 0; x < columns; x++) {
-  rainDrops[x] = 1;
-}
+const randomChar = () =>
+  alphabet.charAt(Math.floor(Math.random() * alphabet.length));
 
 const draw = () => {
   context.fillStyle = 'rgba(0, 0, 0, 0.05)';
-  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillRect(0, 0, width, height);
 
   context.fillStyle = '#0F0';
-  context.font = fontSize + 'px monospace';
 
   for (let i = 0; i < rainDrops.length; i++) {
-    const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
-    context.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+    context.fillText(randomChar(), i * fontSize, rainDrops[i] * fontSize);
 
-    if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+    if (rainDrops[i] * fontSize > height && Math.random() > 0.975) {
       rainDrops[i] = 0;
     }
     rainDrops[i]++;
   }
 };
 
-setInterval(draw, 30);
+// Single still frame for users who prefer reduced motion.
+const drawStatic = () => {
+  const rows = Math.ceil(height / fontSize);
+  const trail = 20;
+
+  context.clearRect(0, 0, width, height);
+  context.fillStyle = '#0F0';
+
+  for (let i = 0; i < rainDrops.length; i++) {
+    const head = Math.floor(Math.random() * (rows + trail));
+
+    for (let j = 0; j < trail; j++) {
+      context.globalAlpha = 1 - j / trail;
+      context.fillText(randomChar(), i * fontSize, (head - j) * fontSize);
+    }
+  }
+  context.globalAlpha = 1;
+};
+
+const tick = (now) => {
+  frameId = requestAnimationFrame(tick);
+
+  if (now - lastFrame < frameInterval) {
+    return;
+  }
+  lastFrame = now;
+  draw();
+};
+
+const start = () => {
+  if (frameId !== null) {
+    cancelAnimationFrame(frameId);
+    frameId = null;
+  }
+
+  if (reducedMotion.matches) {
+    drawStatic();
+  } else {
+    frameId = requestAnimationFrame(tick);
+  }
+};
+
+const resize = () => {
+  const ratio = window.devicePixelRatio || 1;
+
+  width = window.innerWidth;
+  height = window.innerHeight;
+
+  // Resizing the canvas clears it and resets the context state.
+  canvas.width = Math.floor(width * ratio);
+  canvas.height = Math.floor(height * ratio);
+  canvas.style.width = width + 'px';
+  canvas.style.height = height + 'px';
+
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  context.font = fontSize + 'px monospace';
+
+  const columns = Math.ceil(width / fontSize);
+  rainDrops = Array.from({ length: columns }, (_, i) => rainDrops[i] ?? 1);
+
+  if (reducedMotion.matches) {
+    drawStatic();
+  }
+};
+
+window.addEventListener('resize', resize);
+reducedMotion.addEventListener('change', start);
+
+resize();
+start();
