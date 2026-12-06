@@ -3,12 +3,16 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "dependencies": {},
   "devDependencies": {
-    "prettier": "^3.10.1"},
+    "prettier": "^3.10.1"
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "format": "prettier --write ."
+  },
+  "prettier": {
+    "singleQuote": true
   },
   "author": "Thorsten Rinne <thorsten@rinne.info>",
-  "license": "MIT"
+  "license": "MIT",
+  "packageManager": "pnpm@12.26.0"
 }
