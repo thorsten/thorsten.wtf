@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
-      - uses: thorsten/maintenance-agent@v0.6.1
+      - uses: thorsten/maintenance-agent@v0.9.0
         with:
           app-client-id: ${{ vars.MAINT_APP_CLIENT_ID }}
           app-private-key: ${{ secrets.MAINT_APP_PRIVATE_KEY }}
